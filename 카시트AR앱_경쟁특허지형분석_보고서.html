@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>카시트 AR 피팅 앱 — 경쟁 및 특허 지형 분석</title>
+<style>
+  :root{
+    --navy:#1f4e79; --navy2:#2e75b6; --ink:#1b2430; --muted:#5b6675;
+    --line:#dde3ec; --hair:#e9edf3; --bg:#ffffff; --panel:#f4f8fc;
+    --coral:#bb3f29; --coral-bg:#fbe8e2;
+    --violet:#5f4a96; --violet-bg:#ece5f5;
+    --teal:#2c817d; --teal-bg:#e3f0ee;
+    --slate-bg:#eef2f7;
+    --sans:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Pretendard","Noto Sans KR",system-ui,sans-serif;
+    --mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:var(--sans); font-size:16px; line-height:1.72;
+    letter-spacing:.005em; font-feature-settings:"tnum" 1;
+  }
+  .wrap{max-width:860px; margin:0 auto; padding:0 28px}
+
+  /* ---------- cover ---------- */
+  .cover{padding:78px 0 30px; border-bottom:2px solid var(--navy)}
+  .eyebrow{
+    font-family:var(--mono); font-size:12.5px; font-weight:600; letter-spacing:.22em;
+    text-transform:uppercase; color:var(--navy2); margin:0 0 22px;
+    display:flex; align-items:center; gap:12px;
+  }
+  .eyebrow::before{content:""; width:26px; height:2px; background:var(--navy2); display:inline-block}
+  h1.title{font-size:48px; line-height:1.06; margin:0 0 8px; font-weight:800; color:var(--navy); letter-spacing:-.01em}
+  .subtitle{font-size:23px; font-weight:700; margin:0 0 22px; color:var(--ink)}
+  .thesis{
+    font-size:17px; line-height:1.6; color:var(--ink); margin:0 0 30px; max-width:62ch;
+    padding:14px 0 14px 18px; border-left:3px solid var(--coral); background:linear-gradient(90deg,#fff 0%,#fff 100%);
+  }
+  .thesis b{color:var(--coral)}
+  .meta{display:grid; grid-template-columns:max-content 1fr; gap:7px 18px; font-size:14.5px; margin:0 0 26px}
+  .meta dt{font-family:var(--mono); font-size:12px; letter-spacing:.04em; color:var(--muted); text-transform:uppercase; align-self:center}
+  .meta dd{margin:0; color:var(--ink)}
+  .meta dd b{font-weight:700}
+  .note{font-size:13px; font-style:italic; color:var(--muted); line-height:1.55; margin:0}
+
+  /* ---------- sections ---------- */
+  main{padding:8px 0 0}
+  section{padding:34px 0 6px}
+  .sec-head{display:flex; align-items:baseline; gap:14px; margin:0 0 14px; border-bottom:1.5px solid var(--navy2); padding-bottom:8px}
+  .sec-num{font-family:var(--mono); font-size:14px; font-weight:700; color:var(--navy2); letter-spacing:.02em; flex:0 0 auto; padding-top:2px}
+  h2{font-size:24px; font-weight:800; margin:0; color:var(--navy); letter-spacing:-.005em}
+  h3{font-size:17px; font-weight:700; margin:24px 0 6px; color:var(--navy2)}
+  p{margin:0 0 13px}
+  b,strong{font-weight:700}
+  .lead{font-size:16.5px}
+  ul{margin:6px 0 14px; padding:0; list-style:none}
+  ul li{position:relative; padding:3px 0 3px 20px; margin:0 0 3px}
+  ul li::before{content:""; position:absolute; left:3px; top:.86em; width:6px; height:6px; border-radius:50%; background:var(--navy2)}
+  ul li b:first-child{color:var(--ink)}
+
+  /* ---------- ladder signature ---------- */
+  .ladder{margin:20px 0 8px; border:1px solid var(--line); border-radius:10px; padding:18px 18px 20px; background:var(--panel)}
+  .ladder-cap{font-family:var(--mono); font-size:11.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); margin:0 0 14px; display:flex; justify-content:space-between}
+  .rung{display:grid; grid-template-columns:58px 1fr; align-items:stretch; border-radius:7px; overflow:hidden; margin:0 0 8px; border:1px solid var(--line); background:#fff}
+  .rung .tag{font-family:var(--mono); font-weight:700; font-size:14px; display:flex; align-items:center; justify-content:center; color:#fff}
+  .rung .body{padding:9px 13px}
+  .rung .body .t{font-weight:700; font-size:14.5px; line-height:1.35}
+  .rung .body .s{font-size:12.5px; color:var(--muted); margin-top:1px}
+  .rung.ceiling .tag{background:var(--coral)} .rung.ceiling{background:var(--coral-bg); border-color:#eecabd}
+  .rung.l3 .tag{background:var(--violet)} .rung.l3{background:var(--violet-bg); border-color:#d6c9ec; box-shadow:0 0 0 1.5px var(--violet) inset}
+  .rung.l2 .tag{background:var(--teal)} .rung.l2{background:var(--teal-bg); border-color:#c4e0dc}
+  .rung.l1 .tag,.rung.l0 .tag{background:#5b6675} .rung.l1,.rung.l0{background:var(--slate-bg); border-color:#dde3ec}
+  .limit{display:flex; align-items:center; gap:12px; margin:2px 2px 10px; color:var(--coral)}
+  .limit .ln{flex:1; height:0; border-top:2px dashed var(--coral); opacity:.7}
+  .limit .lbl{font-family:var(--mono); font-size:11.5px; font-weight:600; letter-spacing:.06em; white-space:nowrap}
+  .depth{font-family:var(--mono); font-size:10.5px; color:var(--muted); letter-spacing:.1em}
+
+  /* ---------- tables ---------- */
+  .table-wrap{overflow-x:auto; margin:16px 0 6px; border:1px solid var(--line); border-radius:9px}
+  table{border-collapse:collapse; width:100%; min-width:560px; font-size:14px}
+  thead th{background:var(--navy); color:#fff; font-weight:700; text-align:left; padding:10px 13px; font-size:13.5px; letter-spacing:.01em; white-space:nowrap}
+  tbody td{padding:10px 13px; border-top:1px solid var(--hair); vertical-align:top; line-height:1.55}
+  tbody tr td:first-child{font-weight:700; white-space:nowrap}
+  tbody tr.ceiling{background:var(--coral-bg)} tbody tr.ceiling td:first-child{color:var(--coral)}
+  tbody tr.l3{background:var(--violet-bg)} tbody tr.l3 td:first-child{color:var(--violet)}
+  .chip{font-family:var(--mono); font-weight:700; font-size:13px}
+  .none{color:var(--coral); font-weight:700}
+  caption,.cap{caption-side:bottom; text-align:left; font-size:12.5px; font-style:italic; color:var(--muted); padding:9px 2px 2px; line-height:1.5}
+
+  /* ---------- sources / footer ---------- */
+  a{color:var(--navy2); text-decoration:none; border-bottom:1px solid #bcd2ea}
+  a:hover{color:var(--navy); border-bottom-color:var(--navy)}
+  a:focus-visible{outline:2px solid var(--navy2); outline-offset:2px; border-radius:2px}
+  .sources li{padding-left:20px}
+  .disclaimer{margin:30px 0 70px; padding-top:16px; border-top:1px solid var(--line); font-size:13px; font-style:italic; color:var(--muted); line-height:1.6}
+
+  @media (max-width:560px){
+    .wrap{padding:0 18px}
+    h1.title{font-size:34px}
+    .subtitle{font-size:19px}
+    .meta{grid-template-columns:1fr; gap:2px 0}
+    .meta dt{margin-top:9px}
+    .rung{grid-template-columns:46px 1fr}
+  }
+  @media print{
+    a{color:var(--navy); border:0}
+    .table-wrap,.ladder{break-inside:avoid}
+    section{break-inside:auto}
+    body{font-size:11pt}
+  }
+  @media (prefers-reduced-motion:no-preference){
+    .cover,main{animation:fade .5s ease both}
+    @keyframes fade{from{opacity:0; transform:translateY(6px)} to{opacity:1; transform:none}}
+    main{animation-delay:.06s}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="cover">
+    <p class="eyebrow">내부 전략 보고서 · Confidential</p>
+    <h1 class="title">카시트 AR 피팅 앱</h1>
+    <p class="subtitle">경쟁 및 특허 지형 분석</p>
+    <p class="thesis"><b>측정급(measurement-grade) AR 카시트 핏(L3)은 전 세계적으로 비어 있다.</b> 그리고 그 위에는 AR이 넘을 수 없는 천장 — 설치 체결 강도 — 이 있다. 이 보고서는 그 지형과 경계를 정리한다.</p>
+    <dl class="meta">
+      <dt>발행</dt><dd><b>메이크빌드랩스 (MakeBuildLabs)</b> · CarSeat AR Fitting App</dd>
+      <dt>작성일</dt><dd>2026년 6월 27일</dd>
+      <dt>대상 시장</dt><dd>한국 · 일본 <span style="color:var(--muted)">(유럽/UK · 미국/북미 포함 전수 조사)</span></dd>
+      <dt>조사 기준</dt><dd>공개 정보(서비스·제조사 웹, 특허 DB, 학술자료) 기반 지형 분석</dd>
+    </dl>
+    <p class="note">※ 본 보고서는 경영 의사결정을 위한 시장·특허 지형 분석 자료이며, 법률 자문(특허 침해/FTO 판단)이 아니다. 시장 진입·특허 대응은 변리사·변호사 검토를 전제로 한다.</p>
+  </header>
+
+  <main>
+
+    <!-- 1 -->
+    <section>
+      <div class="sec-head"><span class="sec-num">01</span><h2>요약</h2></div>
+      <p class="lead">본 보고서는 메이크빌드랩스가 개발 중인 카시트 AR 피팅 앱의 경쟁 및 특허 지형을 한국·일본·유럽(독일어권 포함)·미국·북미 전 시장에 걸쳐 조사한 결과를 정리한다. 핵심 차별점은 단순 제품 시각화가 아니라 <b>측정급 기하 핏 검증</b> — 실측 클리어런스, ISOFIX/LATCH 앵커 검출, 다중 시트 간섭 분석 — 이라는 점을 전제로 경쟁 구도를 평가한다.</p>
+      <p>가장 중요한 결론은 <b>측정 기반 AR 카시트 핏 검증(본 보고서의 L3 계층)이 전 세계적으로 미점유 상태</b>라는 것이다. 가장 근접한 서비스인 오스트리아 FOKUS KIND Medien의 ARkid / BabyForum Produktguide는 <b>제품 시각화(L2)</b> — 3D 모델을 사용자 공간에 띄워 눈으로 확인 — 에 해당하며 측정 기능이 아니다. 데이터베이스 호환성 체커(L0)는 전 시장에서 성숙·포화 상태다.</p>
+      <p>특허 측면에서 가장 관련성이 높은 것은 Capital One의 «Vehicle identification driven by AR» 패밀리이나, <b>등록 청구항은 차량 식별·자동차 쇼핑을 겨냥</b>하며 아동 카시트 핏 확인은 명세서의 실시예로만 등장한다(청구항 아님). 또한 <b>카시트 제조사는 AR·컴퓨터비전 기반 핏 특허를 보유하지 않아 소프트웨어 영역은 열려 있다.</b></p>
+      <p>전략적 함의: (1) 포지셔닝을 «최초»가 아니라 «측정 vs 시각적 미리보기»로 잡는다. (2) <b>«무료/공익»은 특허 침해·제조물책임의 면제 사유가 아니다.</b> (3) 정직한 한계 — 설치 체결 강도(인치 테스트)는 기하가 아닌 접촉력의 문제로 AR이 원리적으로 측정할 수 없으며, 앱은 이를 검증한다고 주장해서는 안 된다. (4) 리스크 완화는 시장 회피보다 <b>순서(한·일 우선 → FTO → EU/UK)</b>로 설계한다.</p>
+    </section>
+
+    <!-- 2 -->
+    <section>
+      <div class="sec-head"><span class="sec-num">02</span><h2>분석 범위 및 방법</h2></div>
+      <ul>
+        <li><b>대상 시장:</b> 유럽(특히 독일어권 DACH)·미국·북미·한국·일본. 각 시장을 영어 및 현지어로 교차 검색.</li>
+        <li><b>조사 영역:</b> ① AR 카시트/차량 핏 서비스·앱, ② 데이터베이스 호환성 체커 및 설치 가이드, ③ 특허(미국·국제), ④ 인접 기술(자동차 AR, 학술 연구).</li>
+        <li><b>출처:</b> 서비스·제조사 공식 웹사이트, 특허 데이터베이스(USPTO·Google Patents·Justia), 학술 데이터베이스(KCI).</li>
+        <li><b>한계:</b> 공개 웹 기반 조사로, 미공개·심사중 출원, 비영어권 특허, 비공개 사업은 포착되지 않을 수 있다. 본 조사는 법적 FTO(자유실시) 의견을 대체하지 않는다.</li>
+      </ul>
+    </section>
+
+    <!-- 3 -->
+    <section>
+      <div class="sec-head"><span class="sec-num">03</span><h2>시장 구조: 핏 확신의 사다리</h2></div>
+      <p>카시트 적합성 솔루션은 단일 평면이 아니라 «확신의 깊이»에 따른 계층(L0–L3)으로 구조화된다. 그 위에는 AR이 원리적으로 도달할 수 없는 천장이 존재한다.</p>
+
+      <div class="ladder" role="img" aria-label="핏 확신의 사다리: 위에서부터 천장(설치 안전성), L3 측정 기반 기하 핏(본 프로젝트 목표, 미점유), L2 제품 시각화 AR, L1 차량별 설치 가이드, L0 DB 호환성 체커">
+        <div class="ladder-cap"><span>핏 확신의 사다리</span><span class="depth">↑ 깊다 · 얕다 ↓</span></div>
+        <div class="rung ceiling"><div class="tag">천장</div><div class="body"><div class="t">설치 안전성 · 체결 강도</div><div class="s">인치 테스트 · 벨트 장력 — 접촉력의 문제, AR 측정 불가</div></div></div>
+        <div class="limit"><span class="ln"></span><span class="lbl">AR로 측정 가능한 한계</span><span class="ln"></span></div>
+        <div class="rung l3"><div class="tag">L3</div><div class="body"><div class="t">측정 기반 기하 핏 — 본 프로젝트 목표</div><div class="s">실측 클리어런스 · 앵커 검출 · 다중 시트 간섭 · 테더 기하 · <b>전 세계 미점유</b></div></div></div>
+        <div class="rung l2"><div class="tag">L2</div><div class="body"><div class="t">제품 시각화 AR</div><div class="s">3D 모델을 공간에 띄워 눈으로 확인(눈대중) · ARkid / BabyForum</div></div></div>
+        <div class="rung l1"><div class="tag">L1</div><div class="body"><div class="t">차량별 설치 가이드</div><div class="s">위치·방식별 맞춤 영상·지침 · OEM(예: 토요타 앱)</div></div></div>
+        <div class="rung l0"><div class="tag">L0</div><div class="body"><div class="t">DB 호환성 체커</div><div class="s">«시트 X가 차 Y에 맞나»를 데이터베이스로 응답 · 전 시장 성숙</div></div></div>
+      </div>
+
+      <p style="margin-top:18px">시사점: 본 프로젝트는 «AR + 카시트»에서 최초가 아니다(가시적 인지는 ARkid가 DACH에서 선점). 그러나 <b>L3(측정급 기하 핏)는 아무도 점유하지 않았다.</b> 동시에 천장이 핵심으로, 앱의 정직한 범위는 «구매 전 기하 적합»이지 «안전한 설치 보장»이 아니다.</p>
+    </section>
+
+    <!-- 4 -->
+    <section>
+      <div class="sec-head"><span class="sec-num">04</span><h2>경쟁 서비스 심층: ARkid / FOKUS KIND</h2></div>
+      <h3>4.1 사업자</h3>
+      <p>두 서비스 모두 오스트리아 FOKUS KIND Medien의 제작물이다. 동사는 2006년부터 Schwanger.at, BabyForum 등 독일어권 최대 임신·육아 커뮤니티를 운영하며 베이비 제품의 AR/VR 시각화를 전문으로 한다. 보도 노출은 2020–2021년(코로나기 «거실에서 제품 체험» 흐름)에 집중되어 있고, 이후 2023년 자사 커뮤니티 디렉터리(BabyForum Produktguide)로 무게를 옮겼다.</p>
+      <h3>4.2 ARkid — 제품 시각화 솔루션</h3>
+      <p>ARkid는 베이비·완구 브랜드용 AR 제품 시각화 솔루션이자 사내 AR/VR/3D 에이전시다. 성격은 B2B 마케팅 자산·이커머스 배포로, Shopify·WooCommerce 등 이커머스와 WebXR·Apple ARKit·Google ARCore·Unity·SparkAR·Snapchat·TikTok 등 다채널에 붙고 QR로 트리거된다. 이는 전형적인 <b>model-viewer / AR Quick Look 패턴</b> — 3D 에셋을 렌더링·배포하는 엔진이지 공간을 측정하는 엔진이 아니다.</p>
+      <h3>4.3 BabyForum Produktguide — 소비자 디렉터리</h3>
+      <p>2023년 4월 BabyForum.at(오스트리아 최대 부모 커뮤니티) 내에 런칭한 커뮤니티 주도 제품 가이드다. 제품별 정보·이미지·영상·후기에 더해 3D/AR 뷰어를 제공하며, Britax Römer·BeSafe·Nuna·Thule 등 카시트 브랜드를 포함해 25개 이상의 프리미엄 브랜드가 등록되어 있다. 런칭 보도자료는 AR 통합이 «유모차가 트렁크에 들어가나, 카시트가 새 차에 맞나»를 풀어 오구매·반품을 줄인다고 명시한다 — 즉 «차 맞춤» 시나리오를 마케팅으로 내세운다.</p>
+      <h3>4.4 역량 판정</h3>
+      <p>실제 카시트 제품 페이지(예: Axkid ONE 2)를 확인한 결과 구성은 설명·인증·스펙·영상·«3D/AR 뷰어» 버튼·제조사 링크가 전부였다. <b>차량 내부 스캔·ISOFIX 앵커 인식·클리어런스 점수·다중 시트 간섭 판정은 존재하지 않는다.</b> «차 맞춤»은 측정 기능이 아니라 «모델을 띄워 눈대중»하는 마케팅 효용 주장이다. 기술 스택(WebXR 중심, 다채널 뷰잉) 자체가 depth/LiDAR 기반 측정과는 무관하며, 비즈니스 모델(브랜드가 비용을 대는 B2B 카탈로그)도 정밀 측정이 아니라 카탈로그 폭·브랜드 관계·도달을 향한다.</p>
+    </section>
+
+    <!-- 5 -->
+    <section>
+      <div class="sec-head"><span class="sec-num">05</span><h2>지역별 전수 조사</h2></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>지역</th><th>AR 카시트 핏 서비스</th><th>실제 존재하는 것</th></tr></thead>
+          <tbody>
+            <tr><td>유럽 / DACH</td><td>ARkid / BabyForum Produktguide<br><span style="color:var(--muted)">(제품 시각화, 눈대중)</span></td><td>유일한 «AR+카시트 배치» — 단 측정 아님</td></tr>
+            <tr><td>미국 / 북미</td><td><span class="none">없음</span></td><td>자동차 쇼룸 AR·HUD·ADAS 등 자동차 AR뿐. Capital One 특허(출시 제품 아님).</td></tr>
+            <tr><td>한국</td><td><span class="none">없음</span></td><td>자동차 AR 매뉴얼·쇼룸·HUD. 딥러닝 기반 차량용 AR 매뉴얼 학술 연구(검출 기법 검증).</td></tr>
+            <tr><td>일본</td><td><span class="none">없음</span></td><td>차종별 적합표(Aprica·일본육아·Nebio 등 DB). 토요타 HoloLens 정비·포르쉐 AR 비주얼라이저 등 자동차 AR.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="cap">표 1. 지역별 조사 결과 — 어느 시장에도 측정급 AR 카시트 핏 서비스는 출시되어 있지 않다.</p>
+      <p>공통적으로 모든 시장에 <b>DB 호환성 체커 층(L0)</b>이 성숙·포화 상태로 깔려 있다 — 유럽·미국은 Britax FitFinder·Cybex·Cosatto·정보 집약 페이지, 일본은 위 적합표들, 한국은 브랜드 사이트. 어디서도 AR이 아니다.</p>
+      <p>특기 사항 — 한국의 «딥러닝 기반 차량용 AR 매뉴얼» 연구는 스티어링휠 로고를 각도·기울기와 무관하게 인식해 3D 실내 좌표를 생성하고 실제 부품에 가상 요소를 정밀 증강하는 기법을 보인다. 이는 본 앱의 ISOFIX 검출 방식과 사실상 동일하여 <b>기술 실현 가능성을 검증</b>한다. 다만 그 기법 자체가 이미 공개되어 있어, 신규 특허 대상은 «기법»이 아니라 «카시트 핏 응용 + 다방식 confidence-weighted 융합 + 클리어런스/간섭 평가» 조합이다.</p>
+    </section>
+
+    <!-- 6 -->
+    <section>
+      <div class="sec-head"><span class="sec-num">06</span><h2>특허 지형</h2></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>특허 (출원인)</th><th>내용</th><th>관련성</th></tr></thead>
+          <tbody>
+            <tr><td>Vehicle identification driven by AR <span style="font-weight:400;color:var(--muted)">(Capital One)</span></td><td>스케일 모델 이미지로 차량 메이커·모델·연식 식별 + AR 정보 제공. 명세서에 차량 3D 안에 아동 카시트 등 물체를 배치해 핏을 보는 실시예 포함.</td><td><b>가장 직접적.</b> 단 카시트 핏은 청구항 아님(실시예).</td></tr>
+            <tr><td>ML AI system for identifying vehicles <span style="font-weight:400;color:var(--muted)">(Capital One)</span></td><td>이미지에서 차량 속성을 식별하는 AI, AR 앱용 빠른 차량 인식.</td><td>차량 식별 AR 인접</td></tr>
+            <tr><td>AR interface for arriving vehicle <span style="font-weight:400;color:var(--muted)">(Apple)</span></td><td>모바일로 주변을 스캔해 요청 차량/승객 위치를 AR 표시(라이드헤일).</td><td>인접, 핏 무관</td></tr>
+            <tr><td>AR for vehicle service <span style="font-weight:400;color:var(--muted)">(WO2019152916)</span></td><td>차량·리프트·공구·정렬 픽스처 인식 후 리프팅 포인트 정렬 가상 오버레이.</td><td>정비 AR, 핏 무관</td></tr>
+            <tr><td>카시트 제조사 <span style="font-weight:400;color:var(--muted)">(Britax·Cybex 등)</span></td><td>ClickTight·SafeCell, 리클라이닝 헤드레스트, 벨트 텐셔닝 등 전부 기계식 하드웨어.</td><td><b>AR·CV 핏 특허 없음 → 소프트웨어 레인 열림</b></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="cap">표 2. 주요 특허 — AR·차량 IP는 다수 존재하나, «카시트를 놓아 핏을 측정»하는 청구항을 가진 특허는 확인되지 않았다.</p>
+      <h3>6.1 Capital One 패밀리 분석</h3>
+      <p>Capital One 패밀리는 자동차 대출·쇼핑(Auto Navigator) 맥락으로 설계되어 있다. 패밀리 전반에서 확인된 <b>등록 청구항은 일관되게 «차량 식별»</b>을 향한다(스케일 모델로 메이커·모델·연식 식별, 여러 차량 중 특정 차량을 물리적 특징으로 선별 등). «AR로 차 안에 카시트를 놓아 핏을 본다»는 개념은 명세서 설명에만 있고 청구항에 없으므로, 특허권자가 집행할 수 있는 범위는 카시트 핏이 아닌 차량 식별 쪽으로 해석된다.</p>
+      <p>이는 양면적이다 — 그 «넓은 개념»이 이미 공개되어 본 프로젝트가 동일 개념을 신규 특허로 잡기는 어렵고, 동시에 경쟁사(FOKUS KIND 등)도 그 개념을 잡지 못한다. 자기 차에 카시트를 놓아 기하를 재는 본 앱 워크플로가 해당 청구항을 침해하는지는 <b>별개 문제이며 변리사 FTO 의견이 필요</b>하다. 더불어 해당 패밀리의 국제 출원(EP·JP·KR) 여부는 공개 스니펫으로 확인되지 않아 Espacenet 패밀리 조회 또는 변리사 검토가 필요하다.</p>
+      <h3>6.2 면책</h3>
+      <p>본 절은 공개 정보 기반 지형 분석이며 법적 FTO가 아니다. 어떤 특허에 대해서도 침해 여부를 단정하지 않는다. 특히 Capital One 패밀리와 관련해 <b>전문 선행기술/FTO 조사를 강력히 권고</b>한다.</p>
+    </section>
+
+    <!-- 7 -->
+    <section>
+      <div class="sec-head"><span class="sec-num">07</span><h2>핵심 판정 및 경쟁 차별화</h2></div>
+      <p>L3(측정 기반 AR 카시트 핏)는 미국·북미·유럽·한국·일본 어디에도 출시 사례가 없어, 본 프로젝트의 쐐기는 글로벌하게 미점유 상태로 확인된다.</p>
+      <h3>7.1 차별점</h3>
+      <ul>
+        <li><b>핵심 메시지:</b> «차에 실제로 들어가는지 재서 알려준다» vs 경쟁의 «띄워서 눈대중». 측정급 정밀도가 ARkid가 점유하지 못한 자리다.</li>
+        <li><b>정직한 경계:</b> 앱이 답하는 것은 구매 전 «기하» 질문(물리적 적재 가능 여부, 앵커 접근성, 인접 시트 침범 여부)이며, 설치 안전(인치 테스트·장력)은 아니다. 이 경계가 차별점을 더 날카롭게 한다.</li>
+      </ul>
+      <h3>7.2 방어 가능성</h3>
+      <ul>
+        <li><b>지킬 것(해자):</b> depth 센서 + 앵커 검출 융합 + 클리어런스/간섭 판정 로직, 그리고 카시트 도메인 데이터(시트 치수·앵커 위치·차량 실내 형상). ARkid의 에셋 배포 모델과 OEM의 자차 한정 영상 모두 이 영역을 만들 이유·경로가 없다.</li>
+        <li><b>버릴 것(경쟁 금지):</b> 3D 모델 라이브러리, 브랜드 관계, 카탈로그 폭, 커뮤니티/리뷰. 이는 ARkid의 강점이자 상품화된 영역이다.</li>
+      </ul>
+      <h3>7.3 위협 모델 — 우선순위</h3>
+      <ul>
+        <li><b>① Capital One 특허 FTO</b> — 단일 최대 IP 리스크. 미국 노출 전 변리사 의견 필수.</li>
+        <li><b>② FOKUS KIND 내러티브/확장</b> — 기술이 못 따라와도 EU/UK에서 «AR 카시트» 인지를 선점한 브랜드 경쟁자.</li>
+        <li><b>③ 플랫폼 상품화</b> — 실내 측정이 OS 기본이 되면 «AR 측정» 차별점이 옅어진다. 그때 해자는 카시트 도메인 로직.</li>
+      </ul>
+    </section>
+
+    <!-- 8 -->
+    <section>
+      <div class="sec-head"><span class="sec-num">08</span><h2>리스크 및 권고</h2></div>
+      <ul>
+        <li><b>«무료/공익»은 면제가 아니다:</b> 특허 침해는 영리를 요건으로 하지 않으며, 무료 배포·오픈소스도 특허 책임을 없애지 않는다. 제조물·안전 책임도 마찬가지다.</li>
+        <li><b>관할(속지주의) 전략:</b> 특정 시장 미출시는 그 나라 특허 노출을 제거하나, «의도»가 아니라 앱스토어 출시국 제외·서버/사용자/베타·마케팅 전면 차단의 «실제 차단»이어야 한다. 결정 변수는 본 시장(한·일)에 Capital One 대응특허가 있는지다.</li>
+        <li><b>순서 기반 완화:</b> 한·일 우선 출시(거의 확실히 클리어) → 미국·EU 노출 전 FTO 확보 → EU/UK 확장. EU/UK(강한 시장)를 영구 포기하지 않으면서 리스크를 낮춘다.</li>
+        <li><b>각 핏 결과 화면에 면책 표기:</b> 첫 실행 1회가 아니라 «들어감/안 들어감» 판정마다, 무엇을 검증하지 않는지(설치 체결 강도·앵커 결합 품질·안전 인증)를 구체적으로 명시. 막연한 «결과가 부정확할 수 있음»은 불충분하다.</li>
+        <li><b>안전 인증 도구로 포지셔닝 금지:</b> «재서 참고용으로 보여줌»이지 «안전한 설치 보장»이 아니라는 선을 UI·문구에 명확히 둔다. 무료/공익일수록 이 원칙이 더 중요하다.</li>
+        <li><b>전문 검토 전제:</b> 특허 FTO·면책/약관 문구(특히 EU 출시)는 변리사·변호사 검토를 받는다.</li>
+      </ul>
+    </section>
+
+    <!-- 9 -->
+    <section>
+      <div class="sec-head"><span class="sec-num">09</span><h2>확인 필요 사항 및 다음 단계</h2></div>
+      <ul>
+        <li>Capital One 패밀리의 국제 출원(EP·JP·KR) 여부 Espacenet 패밀리 조회 — 관할 전략의 핵심 변수.</li>
+        <li>해당 핵심 특허의 독립항 원문 정밀 확인 — 본 앱 용도와의 거리 측정.</li>
+        <li>실기기에서 ARkid 뷰어 기술(AR Quick Look/USDZ vs WebXR) 확인 — «측정 불가»를 사실로 확정.</li>
+        <li>시장별 DB 체커 인컴번트(Britax FitFinder·차종별 적합표 등) 지도화 — 진입 우선순위 반영.</li>
+        <li>시장 선택 기준 재정의: «WebAR 인프라 성숙»은 네이티브 LiDAR 앱과 무관하므로, <b>Pro 아이폰(LiDAR) 보급률 + depth 지원 안드로이드 비중</b>으로 가중치를 재설정.</li>
+      </ul>
+    </section>
+
+    <!-- sources -->
+    <section>
+      <div class="sec-head"><span class="sec-num">—</span><h2>주요 출처</h2></div>
+      <p class="cap" style="margin-bottom:8px">조사 기준일: 2026년 6월 27일. 공개 웹 기반이며, 본 목록은 핵심 출처에 한한다.</p>
+      <ul class="sources">
+        <li>FOKUS KIND Medien / BabyForum Produktguide — <a href="https://www.fokuskind.com" target="_blank" rel="noopener">fokuskind.com</a></li>
+        <li>ARkid (제품/서비스) — <a href="https://www.arkid.app/home.php" target="_blank" rel="noopener">arkid.app</a></li>
+        <li>BabyForum Produktguide (제품 디렉터리) — <a href="https://www.babyforum.at/products" target="_blank" rel="noopener">babyforum.at/products</a></li>
+        <li>Capital One 특허 (Justia 출원인 목록) — <a href="https://patents.justia.com/assignee/capital-one-services-llc" target="_blank" rel="noopener">patents.justia.com</a></li>
+        <li>딥러닝 기반 차량용 AR 매뉴얼 (KCI) — <a href="https://www.kci.go.kr/kciportal/landing/article.kci?arti_id=ART002862300" target="_blank" rel="noopener">kci.go.kr</a></li>
+        <li>일본 차종별 적합표 (일본육아) — <a href="https://www.nihonikuji.co.jp/fit.html" target="_blank" rel="noopener">nihonikuji.co.jp/fit.html</a></li>
+        <li>일본 차종별 적합표 (Nebio) — <a href="https://nebio.jp/childseat/" target="_blank" rel="noopener">nebio.jp/childseat</a></li>
+      </ul>
+      <p class="disclaimer">면책: 본 보고서는 공개 정보에 기반한 시장·특허 지형 분석이며, 법률 자문이 아니다. 특허 침해/FTO 및 면책 문구의 유효성은 변리사·변호사의 검토를 받아야 한다.</p>
+    </section>
+
+  </main>
+</div>
+</body>
+</html>
